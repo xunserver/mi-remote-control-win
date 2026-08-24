@@ -1,12 +1,13 @@
-# build & distribution artifacts
-.build/
+# dependencies and generated output
+node_modules/
+out/
 dist/
-*.dmg
+coverage/
+*.tsbuildinfo
 
 # audio debug captures
 *.wav
 
 # tooling / editor
-.omc/
 .claude/worktrees/
 .DS_Store

@@ -1,0 +1,98 @@
+{
+  "name": "mi-remote-control-win",
+  "version": "0.2.0",
+  "private": true,
+  "author": "MiRemote contributors",
+  "description": "Xiaomi Bluetooth Remote 2 Pro controller for Windows, rebuilt with Electron",
+  "type": "module",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "start": "electron-vite preview",
+    "build": "npm run typecheck && electron-vite build",
+    "lint": "eslint src scripts/electron-smoke.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "test": "vitest run",
+    "test:smoke": "npm run build && node scripts/electron-smoke.mjs",
+    "test:watch": "vitest",
+    "generate:winrt": "npm run generate:winrt:bluetooth && npm run generate:winrt:writer && npm run generate:winrt:reader",
+    "generate:winrt:bluetooth": "dynwinrt-codegen generate --winmd C:\\Windows\\System32\\WinMetadata\\Windows.Devices.winmd --ref C:\\Windows\\System32\\WinMetadata\\Windows.Foundation.winmd;C:\\Windows\\System32\\WinMetadata\\Windows.Storage.winmd --namespace Windows.Devices.Bluetooth --class-name BluetoothLEDevice --output src/main/platform/windows/generated/winrt-bluetooth",
+    "generate:winrt:writer": "dynwinrt-codegen generate --winmd C:\\Windows\\System32\\WinMetadata\\Windows.Storage.winmd --ref C:\\Windows\\System32\\WinMetadata\\Windows.Foundation.winmd --namespace Windows.Storage.Streams --class-name DataWriter --output src/main/platform/windows/generated/winrt-storage",
+    "generate:winrt:reader": "dynwinrt-codegen generate --winmd C:\\Windows\\System32\\WinMetadata\\Windows.Storage.winmd --ref C:\\Windows\\System32\\WinMetadata\\Windows.Foundation.winmd --namespace Windows.Storage.Streams --class-name DataReader --output src/main/platform/windows/generated/winrt-storage-reader",
+    "verify": "npm run lint && npm test && npm run test:smoke",
+    "package": "npm run build && electron-builder --win nsis",
+    "package:dir": "npm run build && electron-builder --dir"
+  },
+  "dependencies": {
+    "@microsoft/dynwinrt": "^0.1.0-preview.19",
+    "koffi": "^3.1.6"
+  },
+  "devDependencies": {
+    "@base-ui/react": "^1.7.0",
+    "@eslint/js": "^10.0.0",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@microsoft/dynwinrt-codegen": "^0.1.0-preview.19",
+    "@tailwindcss/vite": "^4.1.13",
+    "@types/node": "^24.3.0",
+    "@types/react": "^19.1.12",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.2.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "electron": "43.4.1",
+    "electron-builder": "26.15.3",
+    "electron-vite": "5.0.0",
+    "eslint": "^10.0.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.0.0",
+    "lucide-react": "^1.33.0",
+    "next-themes": "^0.4.6",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "shadcn": "^4.19.0",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.6.0",
+    "tailwindcss": "^4.1.13",
+    "tw-animate-css": "^1.4.0",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.0.0",
+    "vite": "^7.3.6",
+    "vitest": "4.1.11"
+  },
+  "build": {
+    "appId": "com.miremote.windows",
+    "productName": "MiRemote",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "out/**/*",
+      "src/main/platform/windows/generated/**/*.js",
+      "src/main/platform/windows/generated/**/package.json",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/icon.png",
+        "to": "icon.png"
+      }
+    ],
+    "asarUnpack": [
+      "node_modules/koffi/**/*",
+      "node_modules/@microsoft/dynwinrt/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "resources/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
